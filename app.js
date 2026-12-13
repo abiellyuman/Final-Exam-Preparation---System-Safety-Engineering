@@ -88,6 +88,20 @@ const topics = [
     "Two independent lights each fail with probability 0.1, so both fail with probability 0.01. Add a separate shared supply failure chance of 0.02. If the supply survives, the lights can still fail independently. Total loss becomes 0.02 + 0.98 × 0.01 = 2.98%.",
     "Look for shared power, software, environment and maintenance errors. Separate power feeds, route cables apart and diversify designs where appropriate. A cascade differs because one failure triggers the next, for example when the remaining unit becomes overloaded.",
   ],
+  [
+    "Lessons from Accident–Incident Investigation",
+    "Notes",
+    "#dff5fc",
+    "#096780",
+    "11 Lessons from Accident-Incident Investigation",
+    1,
+    "1–12",
+    "A mechanic misses a step. Why did the system allow that slip to reach the aircraft? Early safety studies focused on equipment. Investigators now examine technical, human and organizational factors together. An individual accident usually has a limited reach. An organizational accident can involve decisions across many levels and harm people far beyond the workplace.",
+    "Latent conditions → Local conditions → Active failure → Possible loss",
+    "In James Reason’s Swiss cheese model, each layer of defense has gaps. An active failure is a frontline error or violation with an immediate effect. A latent condition is a weakness that can lie hidden for months. When gaps line up, a hazard can pass through multiple layers. A working defense can still interrupt this path.",
+    "Imagine a team using an outdated inspection checklist. Management never assigned anyone to withdraw old copies (latent condition). Two similar forms sit side by side during a rushed shift (local conditions). A mechanic selects the old form and misses a check (active failure). A reviewer catches the omission before release (recovery).",
+    "Explain what happened, why it made sense in the circumstances, which defenses worked or failed, and how you would verify an improvement. A model guides your questions. Check each proposed cause against records, interviews and physical evidence.",
+  ],
 ];
 const questions = [
   [
@@ -178,6 +192,38 @@ const questions = [
     2,
     "An independent supply removes the shared power source as a single point of failure.",
   ],
+  [
+    "Which finding is a latent condition?",
+    "A mechanic picks the wrong form",
+    "No one owns document updates",
+    "A reviewer spots a missed check",
+    1,
+    "The missing responsibility existed before this shift and could affect many teams.",
+  ],
+  [
+    "Which action is a recovery control after an inspection step was missed?",
+    "Remove old forms before work",
+    "Assign a version owner",
+    "Catch the omission during final review",
+    2,
+    "Recovery catches a problem already in progress. The first two actions help prevent it.",
+  ],
+  [
+    "What can the lecture’s accident pyramid tell us?",
+    "Frequent small events offer chances to learn",
+    "Every 300 near misses guarantee one accident",
+    "Only accidents deserve investigation",
+    0,
+    "The counts illustrate learning opportunities. They do not predict a fixed accident rate.",
+  ],
+  [
+    "Which culture combines trust in reporting with clear boundaries for conduct?",
+    "Flexible culture",
+    "Just culture",
+    "Informed culture",
+    1,
+    "Just culture encourages honest reporting while keeping expectations for acceptable behavior clear.",
+  ],
 ];
 const read = (key, fallback) => {
   try {
@@ -207,10 +253,11 @@ function go(page) {
 }
 function header(page) {
   $("#bar").innerHTML =
-    `<button class="brand" onclick="go('Overview')">${icon("shield")}SafetyLab</button><nav>${["Overview", "Lessons", "Practice", "Formulas", "Notes"].map((n) => `<button class="${n === page ? "active" : ""}" onclick="go('${n}')">${icon(n)}${n}</button>`).join("")}</nav><div class="progress flex"><div class="ring" style="--p:${done.length * 20}%"><div>${done.length * 20}%</div></div><span>My progress</span></div>`;
+    `<button class="brand" onclick="go('Overview')">${icon("shield")}SafetyLab</button><nav>${["Overview", "Lessons", "Practice", "Formulas", "Notes"].map((n) => `<button class="${n === page ? "active" : ""}" onclick="go('${n}')">${icon(n)}${n}</button>`).join("")}</nav><div class="progress flex"><div class="ring" style="--p:${Math.round((100 * done.length) / topics.length)}%"><div>${Math.round((100 * done.length) / topics.length)}%</div></div><span>My progress</span></div>`;
 }
+const fileNumber = (i) => topics[i][4].slice(0, 2);
 function list() {
-  return `<section><div class="flex"><h2>Learning path</h2><span class="muted">${done.length} of 5 complete</span></div>${topics.map(([name, key, bg, fg], i) => `<button class="row" onclick="go('lesson${i}')"><span class="tile" style="--bg:${bg};--fg:${fg}">${icon(key)}</span><span><small style="color:${fg}">Lesson 0${i + 1}${done.includes(i) ? " · ✓ Complete" : ""}</small><b>${name}</b></span>${icon("next")}</button>`).join("")}</section>`;
+  return `<section><div class="flex"><h2>Learning path</h2><span class="muted">${done.length} of ${topics.length} complete</span></div>${topics.map(([name, key, bg, fg], i) => `<button class="row" onclick="go('lesson${i}')"><span class="tile" style="--bg:${bg};--fg:${fg}">${icon(key)}</span><span><small style="color:${fg}">Module ${fileNumber(i)} · Lesson 0${i + 1}${done.includes(i) ? " · ✓ Complete" : ""}</small><b>${name}</b></span>${icon("next")}</button>`).join("")}</section>`;
 }
 function quiz(full = false) {
   let target = $(".quiz");
@@ -320,24 +367,102 @@ function toggleDone(i) {
     ? "✓ Completed · Undo"
     : "Mark complete";
 }
+function investigation() {
+  const cases = [
+    [
+      "Nobody maintains the master checklist.",
+      "Latent condition",
+      "This gap existed before the shift. Assign an owner and audit the versions in use.",
+    ],
+    [
+      "A short turnaround leaves little time.",
+      "Local condition",
+      "Time pressure shapes the immediate working environment.",
+    ],
+    [
+      "The mechanic misses a required check.",
+      "Active failure",
+      "This is the action at the point of work. Ask what made the omission more likely.",
+    ],
+    [
+      "A reviewer finds the omission.",
+      "Recovery control",
+      "The error has happened, but the reviewer can stop it from reaching the next stage.",
+    ],
+  ];
+  return `<section class="card"><h2>Investigate the missed check</h2>
+    <p>Classify each finding from the example. Select a category to check your reasoning.</p>
+    ${cases
+      .map(
+        (
+          [finding, answer, reason],
+          i,
+        ) => `<label for="finding${i}">${finding}</label>
+      <select id="finding${i}" onchange="checkFinding(this)" data-answer="${answer}" data-reason="${reason}">
+      <option value="">Choose a category</option>
+      ${cases.map(([, category]) => `<option>${category}</option>`).join("")}</select>
+      <p role="status"></p>`,
+      )
+      .join("")}
+    <h3>How the ATSB model helps</h3>
+    <p>The Australian Transport Safety Board distinguishes preventive controls from recovery controls. Withdrawing old forms prevents selection errors. Independent review can catch a missed check afterward. Together they provide defense in depth.</p></section>
+    <section class="card"><h2>The accident pyramid</h2><p>Module 11, page 10 · Select a layer for its meaning.</p>
+    ${[
+      [
+        "1 accident",
+        "An event with a serious outcome, such as substantial aircraft damage.",
+      ],
+      [
+        "15 serious incidents",
+        "Circumstances indicate that an accident nearly happened.",
+      ],
+      [
+        "300 incidents and near misses",
+        "Events that affected or could have affected operational safety.",
+      ],
+      [
+        "15,000 observed work errors",
+        "Deviations from standard procedures give investigators many opportunities to spot recurring problems.",
+      ],
+    ]
+      .map(
+        ([name, meaning], i) =>
+          `<details><summary style="cursor:pointer;background:${["#ffe2de", "#ffedd6", "#e1edff", "#dcf6ee"][i]};padding:10px;margin:4px auto;width:${58 + 14 * i}%;text-align:center;border-radius:8px;font-weight:bold">${name}</summary><p>${meaning}</p></details>`,
+      )
+      .join("")}
+    <p>The widths show levels, not scale. These lecture counts illustrate opportunities for learning. They cannot predict when the next accident will happen.</p></section>
+    <section class="card"><h2>How an organization learns</h2>
+    <p>A near miss is visible. The ability to recognize hazards and respond is harder to see. Look for eight building blocks of a safety management system (SMS).</p>
+    <ol><li>Senior management commitment</li><li>Effective safety reporting</li><li>Investigation of occurrences</li><li>Sharing lessons and good practices</li><li>Safety training integrated into operations</li><li>Effective use of standard operating procedures</li><li>Continuous monitoring</li><li>Continuous improvement</li></ol>
+    <h3>Five signs of a safety culture</h3>
+    <p><b>Reporting</b> means staff speak up about the form. <b>Just</b> means they can do so fairly, with clear boundaries for conduct. <b>Informed</b> means managers understand the risks. <b>Flexible</b> means the team can shift responsibilities under pressure. <b>Learning</b> means the organization changes its process and checks whether errors decline.</p></section>`;
+}
+function checkFinding(select) {
+  const { answer, reason } = select.dataset;
+  select.nextElementSibling.textContent = !select.value
+    ? ""
+    : select.value === answer
+      ? "Correct. " + reason
+      : "Try again. " + reason;
+}
 function lesson(i) {
   const [name, , , , file, page, pages, intro, formula, detail, example, tip] =
     topics[i];
-  main.innerHTML = `<article><button class="back" onclick="go('Lessons')">← All lessons</button><div class="tag">Lesson 0${i + 1} of 05</div><h1>${name}</h1><p>${intro}</p><div class="card"><h2>How it works</h2><div class="math">${formula}</div><p>${detail}</p><h3>Worked example</h3><p>${example}</p></div><div class="card"><h2>Try it yourself</h2>${inputs[i].map(([label, min, max, v, step]) => `<label>${label} · <output>${v}</output><input type="range" min="${min}" max="${max}" value="${v}" step="${step || 1}" oninput="lab(${i})"></label>`).join("")}<div id="out" aria-live="polite"></div></div><div class="card"><h3>Exam tip</h3><p>${tip}</p><a target="_blank" rel="noopener" href="https://github.com/abiellyuman/Final-Exam-Preparation---System-Safety-Engineering/blob/main/W08-14/W08-14/${encodeURIComponent(file)}.pdf#page=${page}">Lecture ${file.slice(0, 2)} · PDF pages ${pages} ↗</a></div><br><div class="flex wrap"><button id="mark" onclick="toggleDone(${i})">${done.includes(i) ? "✓ Completed · Undo" : "Mark complete"}</button>${button(i === 4 ? "Practice" : "Next lesson", i === 4 ? "go('Practice')" : "go('lesson" + (i + 1) + "')")}</div></article>`;
-  lab(i);
+  main.innerHTML = `<article><button class="back" onclick="go('Lessons')">← All lessons</button><div class="tag">Module ${fileNumber(i)} · Lesson 0${i + 1} of 0${topics.length}</div><h1>${name}</h1><p>${intro}</p><div class="card"><h2>How it works</h2><div class="math">${formula}</div><p>${detail}</p><h3>Worked example</h3><p>${example}</p></div>${i === 5 ? investigation() : `<div class="card"><h2>Try it yourself</h2>${inputs[i].map(([label, min, max, v, step]) => `<label>${label} · <output>${v}</output><input type="range" min="${min}" max="${max}" value="${v}" step="${step || 1}" oninput="lab(${i})"></label>`).join("")}<div id="out" aria-live="polite"></div></div>`}<div class="card"><h3>Exam tip</h3><p>${tip}</p>${i === 5 ? `<span class="muted">Source · FTMD ITB (2026), ${file}, PDF pages ${pages}</span>` : `<a target="_blank" rel="noopener" href="https://github.com/abiellyuman/Final-Exam-Preparation---System-Safety-Engineering/blob/main/W08-14/W08-14/${encodeURIComponent(file)}.pdf#page=${page}">Lecture ${file.slice(0, 2)} · PDF pages ${pages} ↗</a>`}</div><br><div class="flex wrap"><button id="mark" onclick="toggleDone(${i})">${done.includes(i) ? "✓ Completed · Undo" : "Mark complete"}</button>${button(i === topics.length - 1 ? "Practice" : "Next lesson", i === topics.length - 1 ? "go('Practice')" : "go('lesson" + (i + 1) + "')")}</div></article>`;
+  if (i !== 5) lab(i);
 }
 function render() {
   let page = location.hash.slice(1) || "Overview",
-    isLesson = /^lesson[0-4]$/.test(page);
+    isLesson = topics.some((_, i) => page === "lesson" + i);
   header(isLesson ? "Lessons" : page);
-  if (isLesson) lesson(+page.at(-1));
+  if (isLesson) lesson(Number(page.slice(6)));
   else if (page === "Lessons")
     main.innerHTML = "<article>" + list() + "</article>";
   else if (page === "Practice") {
     main.innerHTML = '<article><div class="card quiz"></div></article>';
     quiz(true);
   } else if (page === "Formulas")
-    main.innerHTML = `<article><h1>Formula sheet</h1><p>Use probabilities between 0 and 1. Match the time units before substituting values.</p>${topics.map(([name, , , , , , , , f, d], i) => `<div class="card"><h2>${name}</h2><div class="math">${f}</div><p>${d}</p><button class="back" onclick="go('lesson${i}')">Open example →</button></div>`).join("")}</article>`;
+    main.innerHTML = `<article><h1>Formulas &amp; models</h1><p>Use probabilities between 0 and 1. Match the time units before substituting values.</p>${topics.map(([name, , , , , , , , f, d], i) => `<div class="card"><h2>${name}</h2><div class="math">${f}</div><p>${d}</p><button class="back" onclick="go('lesson${i}')">Open example →</button></div>`).join("")}</article>`;
   else if (page === "Notes") {
     main.innerHTML = `<article><h1>My notes</h1><p>Notes and lesson progress stay in this browser. Download a copy to keep or transfer your notes.</p><textarea aria-label="Study notes" placeholder="What did you learn? Which examples should you revisit?"></textarea><div class="flex"><span role="status" id="status"></span><button class="btn" id="download">Download notes</button></div></article>`;
     const box = $("textarea");
