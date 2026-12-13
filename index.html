@@ -458,11 +458,86 @@
           padding: 17px;
         }
       }
+
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+        padding: 14px 0;
+        color: #144f9d;
+      }
+      details {
+        border-top: 1px solid #dde5ef;
+      }
+      li {
+        margin: 10px 0;
+      }
+      ol {
+        padding-left: 22px;
+      }
+      .math {
+        overflow-wrap: anywhere;
+      }
+      .card + .quiz {
+        margin-top: 18px;
+      }
+      #paper input {
+        font: inherit;
+        border: 1px solid #a5b8d2;
+        border-radius: 8px;
+        padding: 12px;
+        cursor: text;
+        min-width: 0;
+      }
+      #paper .flex {
+        margin-top: 14px;
+      }
+      #paper p.good,
+      #paper p.bad {
+        padding: 10px;
+        border-radius: 8px;
+      }
+      .rbd {
+        display: grid;
+        grid-template-columns: 42% 42%;
+        gap: 30px 16%;
+        position: relative;
+        padding: 6px 7%;
+        background:
+          linear-gradient(#6786ac, #6786ac) left center / 50% 2px no-repeat,
+          linear-gradient(#6786ac, #6786ac) right center / 7% 2px no-repeat;
+      }
+      .rbd:before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        right: 7%;
+        top: 25%;
+        bottom: 25%;
+        border: 2px solid #6786ac;
+      }
+      .rbd button {
+        position: relative;
+        background: #ddf7ee;
+        color: #11654e;
+        border: 2px solid;
+        height: 46px;
+        justify-content: center;
+        border-radius: 9px;
+      }
+      .rbd button:first-child {
+        grid-row: 1/3;
+        align-self: center;
+      }
+      .rbd button[aria-pressed="true"] {
+        background: #ffe7de;
+        color: #a1351a;
+      }
     </style>
   </head>
   <body>
     <header><div id="bar"></div></header>
     <main></main>
-    <script src="app.js"></script>
+    <script src="calculations.js"></script>
+    <script src="app.js?v=4"></script>
   </body>
 </html>
